@@ -150,7 +150,7 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const ACTS=[['map','Sơ đồ'],['fc','Thẻ từ'],['tap','Nghe chạm tranh'],['match','Nối tranh'],['pop','Bắn bóng bay']];
 /* Unit học kì 2 đã nâng cấp (v2) có thêm bài Xếp chữ */
 const ACTS2=ACTS.slice(0,4).concat([['tiles','Xếp chữ']],ACTS.slice(4));const isV2=n=>!!(DATA.units.find(u=>u.n==n)||{}).v2;
-/* Khung đầy đủ như Lớp 3: Phần 1 Từ vựng, Phần 2 Ngữ pháp, Phần 3 Viết và nói */
+/* Khung đầy đủ như Lớp 3: Phần 1 Từ vựng, Phần 2 Ngữ pháp */
 const P1=[['map','Sơ đồ'],['fc','Thẻ từ'],['tap','Nghe chạm tranh'],['match','Nối tranh'],['mem','Lật thẻ'],['pick','Chọn từ đúng'],['tiles','Xếp chữ'],['spell','Đánh vần'],['listen','Nghe điền từ'],['pop','Bắn bóng bay']];
 const P2=[['gram','Ngữ pháp'],['pair','Ghép câu'],['order','Sắp xếp câu'],['tf','Nghe Đúng/Sai'],['read','Bài đọc'],['quiz','Quiz']];
 const ACTS3=P1.concat(P2),isV3=n=>!!(DATA.units.find(u=>u.n==n)||{}).v3,leftOf=(n,L)=>L.filter(a=>!(progress[n]||{})[a[0]]);
@@ -225,26 +225,20 @@ function unitView(n,act){
  act=act||'map';const p=progress[n]||{};
  $('#app').innerHTML=`<button class="back" type="button" onclick="location.hash='#/units'">← Danh sách Unit</button>
  <h1>Unit ${u.n}: ${esc(u.title)}</h1><p class="sub">${esc(u.vi)}</p>
- ${u.v3?tabs3(n,act,0):`${u.v2?'<div class="part"><b>Phần 1 · Từ vựng</b></div>':''}<nav class="tabs">${actsOf(n).map(a=>`<a class="tab${a[0]===act?' on':''}" href="#/u/${n}/${a[0]}">${a[1]}${p[a[0]]?' <span class="ok">✓</span>':''}</a>`).join('')}</nav>`}
- <section class="panel" id="pn"></section>${u.v3?tabs3(n,act,1):''}${u.v2||u.v3?part2(n):''}`;
+ ${u.v3?tabs3(n,act,0):`${''}<nav class="tabs">${actsOf(n).map(a=>`<a class="tab${a[0]===act?' on':''}" href="#/u/${n}/${a[0]}">${a[1]}${p[a[0]]?' <span class="ok">✓</span>':''}</a>`).join('')}</nav>`}
+ <section class="panel" id="pn"></section>${u.v3?tabs3(n,act,1):''}`;
  if(u.v3&&P2.some(a=>a[0]===act)&&!P2.some(a=>p[a[0]])&&leftOf(n,P1).length){$('#pn').innerHTML=`<div class="lockbox"><div class="big">🔒</div><h2>Phần 2 đang khoá</h2><p>Em học xong <b>Phần 1 · Từ vựng</b> trước nhé. Còn các bài:</p><div class="row">${leftOf(n,P1).map(a=>`<a class="btn alt" style="text-decoration:none" href="#/u/${n}/${a[0]}">${a[1]}</a>`).join('')}</div></div>`;return}
  if(u.v3&&VIEW3[act]){VIEW3[act](u);if(innerWidth<=560)$('#pn').scrollIntoView();return}
  if(!actsOf(n).some(a=>a[0]===act)){location.hash='#/u/'+n;return}
  ({map:vMap,fc:vFc,tap:vTap,match:vMatch,pop:vPop,tiles:vTiles})[act](u);
  if((u.v2||u.v3)&&act!=='map'&&innerWidth<=560)$('#pn').scrollIntoView();
 }
-const nextLink=(u,a)=>{if(u.v3){const i=ACTS3.findIndex(x=>x[0]===a),inP1=i<P1.length,L=leftOf(u.n,inP1?P1:ACTS3);const nx=ACTS3[i+1];if(nx&&(i+1!==P1.length||!L.length))return [`#/u/${u.n}/${nx[0]}`,'Sang '+nx[1]];return L.length?[`#/u/${u.n}/${L[0][0]}`,'Làm tiếp '+L[0][1]]:[`#/viet/${u.n}`,'Sang Phần 3: Luyện viết']}const n=u.v2&&a==='match'?'tiles':NEXT[a];if(n)return [`#/u/${u.n}/${n}`,'Sang '+NAMEOF(n)];if(u.v2){const l=vocabLeft(u.n);return l.length?[`#/u/${u.n}/${l[0][0]}`,'Làm tiếp '+l[0][1]]:[`#/viet/${u.n}`,'Sang Phần 2: Luyện viết']}return ['#/units','Chọn unit khác']};
-/* ---------- khoá Phần 2 (Luyện viết, Luyện nói) tới khi xong Phần 1 · Từ vựng ---------- */
+const nextLink=(u,a)=>{if(u.v3){const i=ACTS3.findIndex(x=>x[0]===a),inP1=i<P1.length,L=leftOf(u.n,inP1?P1:ACTS3);const nx=ACTS3[i+1];if(nx&&(i+1!==P1.length||!L.length))return [`#/u/${u.n}/${nx[0]}`,'Sang '+nx[1]];return L.length?[`#/u/${u.n}/${L[0][0]}`,'Làm tiếp '+L[0][1]]:['#/units','Chọn unit khác']}const n=u.v2&&a==='match'?'tiles':NEXT[a];if(n)return [`#/u/${u.n}/${n}`,'Sang '+NAMEOF(n)];if(u.v2){const l=vocabLeft(u.n);return l.length?[`#/u/${u.n}/${l[0][0]}`,'Làm tiếp '+l[0][1]]:['#/units','Chọn unit khác']}return ['#/units','Chọn unit khác']};
 const vocabLeft=n=>isV3(n)?leftOf(n,ACTS3):isV2(n)?ACTS2.filter(a=>!(progress[n]||{})[a[0]]):[];
-const started=pk=>Object.keys(progress[pk]||{}).length>0||Object.keys(attempts).some(k=>k.startsWith(pk+'_'));
-const lockedUnits=(pk,us)=>started(pk)?[]:us.filter(n=>vocabLeft(n).length);
-const lkTag=(pk,us)=>{const l=lockedUnits(pk,us);return l.length?`🔒 Học xong ${isV3(l[0])?'Phần 1, 2':'từ vựng'} Unit ${l.join(' & ')} để mở`:''};
-function lockPanel(us){$('#pn').innerHTML=`<div class="lockbox"><div class="big">🔒</div><h2>${isV3(us[0])?'Phần 3':'Phần 2'} đang khoá</h2><p>Em học xong <b>${isV3(us[0])?'Phần 1 và Phần 2':'Phần 1 · Từ vựng'}</b> trước nhé. Còn các bài:</p>${us.map(n=>`<p><b>Unit ${n}</b></p><div class="row">${vocabLeft(n).map(a=>`<a class="btn alt" style="text-decoration:none" href="#/u/${n}/${a[0]}">${a[1]}</a>`).join('')}</div>`).join('')}</div>`}
 function tabs3(n,act,other){const p=progress[n]||{},lock=leftOf(n,P1).length&&!P2.some(a=>p[a[0]]);const in2=P2.some(a=>a[0]===act);
  const nav=(L,two)=>`<div class="part"><b>${two?'⭐⭐ Phần 2 · Ngữ pháp':'⭐ Phần 1 · Từ vựng'}</b> <small>${L.filter(a=>p[a[0]]).length}/${L.length} bài${two&&lock?' – làm xong Phần 1 để mở khoá':''}</small></div><nav class="tabs">${L.map(a=>`<a class="tab${a[0]===act?' on':''}${two&&lock?' lk':''}" href="#/u/${n}/${a[0]}">${two&&lock?'🔒 ':''}${a[1]}${p[a[0]]?' <span class="ok">✓</span>':''}</a>`).join('')}</nav>`;
  return (other?!in2:in2)?nav(P2,1):nav(P1,0)}
-function part2(n){const t=DATA.speak.find(x=>x.units.includes(+n));const c=(href,l,pk,us)=>{const k=lockedUnits(pk,us).length>0;return `<a class="tab${k?' lk':''}" href="${href}">${k?'🔒 ':''}${l}${swDone(pk,WACTS3.concat(SACTS3))>=(isV3(n)?5:3)?' <span class="ok">✓</span>':''}</a>`};
- return `<div class="part"><b>${isV3(n)?'⭐⭐⭐ Phần 3':'Phần 2'} · Viết và nói</b> <small>– làm xong ${isV3(n)?'Phần 1, 2':'Phần 1'} để mở khoá</small></div><nav class="tabs">${c('#/viet/'+n,'Luyện viết','viet'+n,[+n])}${t?c('#/noi/'+t.n,'Luyện nói','noi'+t.n,t.units):''}</nav>`}
+
 function vMap(u){$('#pn').innerHTML=`<div class="map"><img src="${u.map}" alt="Sơ đồ tư duy Unit ${u.n}"></div><p class="hint">Chạm vào ảnh để mở to. Bố mẹ đọc cùng con phần <b>Lưu ý</b> màu đỏ nhé.</p><div class="row" style="margin-top:12px"><button class="btn" type="button" id="seen">Em đã xem xong</button></div>`;
  $('.map img').onclick=()=>window.open(u.map,'_blank');
  $('#seen').onclick=()=>{markDone(u.n,'map',1,1);location.hash=`#/u/${u.n}/fc`}}
@@ -348,11 +342,10 @@ function swHead(back,backLabel,title,sub,acts,base,act,pk){const p=progress[pk]|
 function mapPanel(img,alt,next){$('#pn').innerHTML=`<div class="map"><img src="${img}" alt="${esc(alt)}"></div><p class="hint">Chạm vào ảnh để mở to. Đọc kỹ phần <b>Lưu ý</b> màu đỏ.</p><div class="row" style="margin-top:12px"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${next}">Bắt đầu luyện →</a></div>`;$('.map img').onclick=()=>window.open(img,'_blank')}
 function noiList(){
  $('#app').innerHTML=`<button class="back" type="button" onclick="location.hash='#/'">← Trang chủ</button><h1>Luyện nói</h1><p class="sub">Bấm micro rồi nói to, rõ. Máy nghe chưa đúng thì em nói lại nhé.</p>${SR?'':NOSR}
- ${hkGrid(DATA.speak,t=>t.units[0],t=>`<a class="ucard" href="#/noi/${t.n}"><span class="n">UNIT ${t.units[0]}</span><b>${esc(t.title)}</b><small>${esc(t.en)}</small>${pics(t.words.slice(0,4))}<span class="done">${lkTag('noi'+t.n,t.units)||`${swDone('noi'+t.n,sActs(t))}/${sActs(t).length-1} bài${swDone('noi'+t.n,sActs(t))===sActs(t).length-1?' ✓':''}`}</span></a>`)}`}
+ ${hkGrid(DATA.speak,t=>t.units[0],t=>`<a class="ucard" href="#/noi/${t.n}"><span class="n">UNIT ${t.units[0]}</span><b>${esc(t.title)}</b><small>${esc(t.en)}</small>${pics(t.words.slice(0,4))}<span class="done">${`${swDone('noi'+t.n,sActs(t))}/${sActs(t).length-1} bài${swDone('noi'+t.n,sActs(t))===sActs(t).length-1?' ✓':''}`}</span></a>`)}`}
 function noiView(n,act){const t=DATA.speak.find(x=>x.n==n);if(!t){location.hash='#/noi';return}
  if(nameGate('#/noi',()=>noiView(n,act)))return;act=act||'map';stopRec();
  $('#app').innerHTML=swHead('#/noi','Luyện nói','Nói Unit '+t.units[0]+': '+t.title,t.en,sActs(t),'#/noi/'+n,act,'noi'+n);
- const lk=lockedUnits('noi'+n,t.units);if(lk.length){lockPanel(lk);return}
  if(act==='map')mapPanel(t.map,'Sơ đồ phần nói '+t.n,'#/noi/'+n+'/rep');else if(act==='rep')vRep(t);else if(act==='pic')vPic(t);else if(act==='talk'&&t.v3)vTalk(t);else if(act==='min'&&t.v3)vMin(t);else vQA(t)}
 const SNEXT={rep:['pic','Sang Nhìn tranh nói'],pic:['qa','Sang Hỏi – đáp'],qa:[null,'Chọn bài nói khác'],talk:['min','Sang Tự nói']};
 function speakItems(t,act,items,intro){let i=0,first=0;const pk='noi'+t.n;
@@ -381,11 +374,10 @@ function vQA(t){const items=t.qa.map(q=>({ask:q.q,show:esc(q.q),img:q.img,model:
 /* ---------- Luyện viết ---------- */
 function vietList(){
  $('#app').innerHTML=`<button class="back" type="button" onclick="location.hash='#/'">← Trang chủ</button><h1>Luyện viết</h1><p class="sub">Mỗi Unit: xem sơ đồ, điền chữ cái, ghép chữ thành từ, rồi xếp từ thành câu.</p>
- ${hkGrid(DATA.write,w=>w.n,w=>`<a class="ucard" href="#/viet/${w.n}"><span class="n">UNIT ${w.n} · ${esc(w.letter)}</span><b>${esc(w.title)}</b><small>${esc(w.vi)}</small>${pics(w.build.map(b=>b.w))}<span class="done">${lkTag('viet'+w.n,[w.n])||`${swDone('viet'+w.n,wActs(w))}/${wActs(w).length-1} bài${swDone('viet'+w.n,wActs(w))===wActs(w).length-1?' ✓':''}`}</span></a>`)}`}
+ ${hkGrid(DATA.write,w=>w.n,w=>`<a class="ucard" href="#/viet/${w.n}"><span class="n">UNIT ${w.n} · ${esc(w.letter)}</span><b>${esc(w.title)}</b><small>${esc(w.vi)}</small>${pics(w.build.map(b=>b.w))}<span class="done">${`${swDone('viet'+w.n,wActs(w))}/${wActs(w).length-1} bài${swDone('viet'+w.n,wActs(w))===wActs(w).length-1?' ✓':''}`}</span></a>`)}`}
 function vietView(n,act){const w=DATA.write.find(x=>x.n==n);if(!w){location.hash='#/viet';return}
  if(nameGate('#/viet',()=>vietView(n,act)))return;act=act||'map';
  $('#app').innerHTML=swHead('#/viet','Luyện viết','Viết Unit '+w.n+': '+w.title,w.vi,wActs(w),'#/viet/'+n,act,'viet'+n);
- if(lockedUnits('viet'+n,[+n]).length){lockPanel([+n]);return}
  if(act==='map')mapPanel(w.map,'Sơ đồ phần viết Unit '+w.n,'#/viet/'+n+'/miss');else if(act==='miss')vMiss(w);else if(act==='build')vBuild(w);else if(act==='gap'&&w.v3)vGap(w);else if(act==='free'&&w.v3)vFree(w);else vOrd(w)}
 const WNEXT={miss:['build','Sang Ghép chữ'],build:['ord','Sang Xếp câu'],ord:[null,'Chọn unit khác'],gap:['free','Sang Em tự viết']};
 function wFinish(w,act,first,total,msg){const pk='viet'+w.n;markSW(pk,act);sendResult(w.n,'Luyện viết',first,total,pk+'_'+act);const nx=w.v3&&act==='ord'?['gap','Sang Điền bài mẫu']:WNEXT[act];finish(doneBox(msg,nx[0]?'#/viet/'+w.n+'/'+nx[0]:'#/viet',nx[1]),()=>vietView(w.n,act))}
