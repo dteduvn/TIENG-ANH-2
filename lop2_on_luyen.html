@@ -533,7 +533,7 @@ window.addEventListener('hashchange',route);route();
 <div id="dt-brand" aria-hidden="true" style="position:fixed;right:6px;bottom:3px;z-index:2147483646;font:10px/1.2 system-ui,sans-serif;color:rgba(90,70,0,.38);pointer-events:none;user-select:none;-webkit-user-select:none">© D&amp;T Academy · tài liệu nội bộ</div>
 <script>
 /* Tự cập nhật bản mới: chỉ tải file ver_lop2.txt (vài byte), không cần phụ huynh làm mới trang */
-(function(){var VER='20261211b',F='ver_lop2.txt';
+(function(){var VER='20261211c',F='ver_lop2.txt';
  function chk(auto){try{fetch(F+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();
   if(!/^\d{8}[a-z]?$/.test(t)||t<=VER)return;var k='dt_upd_'+F+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}
   var busy=/^#\/(u|noi|viet)\/\d+\/\w+/.test(location.hash)&&!document.querySelector('.done-box');
@@ -562,13 +562,13 @@ window.addEventListener('hashchange',route);route();
    var last=document.querySelectorAll('.tabs');last=last[last.length-1];(document.getElementById('pn')||last).insertAdjacentElement('beforebegin',p)}
   return S}
  function toast(t){var m=document.getElementById('dt-seqmsg');if(m){m.textContent=t;m.style.color='#d9534f';m.style.fontWeight='700'}}
- document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.tab[data-dtl]');if(!a)return;e.preventDefault();e.stopPropagation();
-  toast(a.dataset.dtl==='d'?'Bài này em làm rồi. Làm xong cả unit thì mới mở lại để ôn nhé.':'Em làm xong bài đang mở trước nhé.')},true);
+ var pend=null;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.tab[data-dtl]');if(!a)return;
+  pend=a.dataset.dtl==='d'?'Bài này em làm rồi. Làm xong cả unit thì mới mở lại để ôn nhé.':'Em làm xong bài đang mở trước nhé.'},true);
  var mute=false;
  function guard(){var h=location.hash.match(RX);if(!h){var hu=location.hash.match(/^#\/u\/(\d+)\/?$/),on=document.querySelector('.tabs a.tab.on[href^="#/u/"]');if(!hu||!on)return deco();h=on.getAttribute('href').match(RX);if(!h)return deco()}var S=deco(),me=null,go=null;
   S.info.forEach(function(x){if(x.act===h[2])me=x;if(!go&&x.open&&!x.done)go=x});
-  if(!me||me.open||S.all)return;if(me.done&&document.querySelector('.done-box'))return;
-  var target=go?go.act:null;if(!target)return;var pn=document.getElementById('pn');if(pn)pn.style.visibility='hidden';
+  if(!me||me.open||S.all){pend=null;return}if(me.done&&document.querySelector('.done-box')){pend=null;return}
+  var target=go?go.act:null;if(!target){pend=null;return}var msg=pend;pend=null;if(!msg)msg=me.done?'Bài này em làm rồi. Làm xong cả unit thì mới mở lại để ôn nhé.':'Em làm xong bài đang mở trước nhé.';setTimeout(function(){toast(msg)},700);var pn=document.getElementById('pn');if(pn)pn.style.visibility='hidden';
   if(!mute&&typeof window.say==='function'){mute=true;var sv=window.say;window.say=function(){};
    setTimeout(function(){window.say=sv;mute=false;history.replaceState(null,'','#/u/'+h[1]+'/'+target);window.dispatchEvent(new HashChangeEvent('hashchange'))},350)}}
  window.addEventListener('hashchange',function(){setTimeout(guard,0)});
