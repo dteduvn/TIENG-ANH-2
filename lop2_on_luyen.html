@@ -239,11 +239,14 @@ const nextLink=u=>{const l=firstLeft('u',u.n);return l?[`#/u/${u.n}/${l[0]}`,'Sa
 const seqActs=(k,n)=>k==='u'?actsOf(n):k==='viet'?wActs(DATA.write.find(w=>w.n==n)):sActs(DATA.speak.find(t=>t.n==n));
 const seqDone=(k,n,a)=>(k!=='u'&&a==='map')||!!(progress[k==='u'?n:k+n]||{})[a];
 const firstLeft=(k,n)=>seqActs(k,n).find(a=>!seqDone(k,n,a[0]));
-const isOpen=(k,n,a)=>{const l=firstLeft(k,n);return seqDone(k,n,a)||!l||l[0]===a};
+/* Bé đã bắt đầu Phần 2 từ trước: Phần 2 mở lần lượt riêng, không bị khoá lại */
+const started2=n=>isV3(n)&&P2.some(a=>(progress[n]||{})[a[0]]);
+const leftFor=(k,n,a)=>k==='u'&&started2(n)?(P2.some(x=>x[0]===a)?P2:P1).find(x=>!seqDone(k,n,x[0])):firstLeft(k,n);
+const isOpen=(k,n,a)=>{const l=leftFor(k,n,a);return seqDone(k,n,a)||!l||l[0]===a};
 function drawTabs(){$$('.tabs a.tab').forEach(e=>{const h=e.getAttribute('href').split('/'),k=h[0+1],n=h[2],a=h[3],x=seqActs(k,n).find(z=>z[0]===a);if(!x)return;const o=isOpen(k,n,a);e.classList.toggle('lk',!o);e.innerHTML=(o?'':'🔒 ')+x[1]+(k+a!=='vietmap'&&k+a!=='noimap'&&seqDone(k,n,a)?' <span class="ok">✓</span>':'')})}
-function seqLock(k,n,act){drawTabs();if(isOpen(k,n,act))return false;const l=firstLeft(k,n);
+function seqLock(k,n,act){drawTabs();if(isOpen(k,n,act))return false;const l=leftFor(k,n,act);
  $('#pn').innerHTML=`<div class="lockbox"><div class="big">🔒</div><h2>Bài này chưa mở</h2><p>Em làm lần lượt từng bài nhé. Bài tiếp theo của em là:</p><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#/${k}/${n}/${l[0]}">${l[1]} →</a></div>`;return true}
-function tabs3(n,act,other){const p=progress[n]||{},lock=leftOf(n,P1).length;const in2=P2.some(a=>a[0]===act);
+function tabs3(n,act,other){const p=progress[n]||{},lock=leftOf(n,P1).length&&!started2(n);const in2=P2.some(a=>a[0]===act);
  const nav=(L,two)=>`<div class="part"><b>${two?'⭐⭐ Phần 2 · Ngữ pháp':'⭐ Phần 1 · Từ vựng'}</b> <small>${L.filter(a=>p[a[0]]).length}/${L.length} bài${two&&lock?' – làm xong Phần 1 để mở khoá':''}</small></div><nav class="tabs">${L.map(a=>`<a class="tab${a[0]===act?' on':''}${two&&lock?' lk':''}" href="#/u/${n}/${a[0]}">${two&&lock?'🔒 ':''}${a[1]}${p[a[0]]?' <span class="ok">✓</span>':''}</a>`).join('')}</nav>`;
  return (other?!in2:in2)?nav(P2,1):nav(P1,0)}
 
